@@ -1723,3 +1723,42 @@ EOF
     return 1
   }
 }
+
+@test "Locke and pinned ATLAS v3 installs retain nexus-managed Claude tool policy" {
+  setup_stubs
+  seed_claude_host
+  mkdir -p .claude/agents
+  for id in locke atlas; do
+    root=".eidolons/$id"
+    mkdir -p "$root"
+    printf '{"name":"%s","version":"1.0.0","eiis_version":"3.0.0"}\n' "$id" > "$root/manifest.json"
+    printf '{"package":{"name":"%s","version":"1.0.0"},"eiis_version":"3.0.0"}\n' "$id" > "$root/install.receipt.json"
+    file=".claude/agents/$id.md"
+    printf '%s\n' '---' "name: $id" 'tools: [Read, Glob, Grep]' 'generated_by: eidolons' '---' > "$file"
+    cp "$file" before.md
+    run_aci wire --non-interactive
+    [ "$status" -eq 0 ]
+    jq -e '.mcpServers["atlas-aci"]' .mcp.json
+    cmp before.md "$file"
+    run_aci remove --non-interactive
+    [ "$status" -eq 0 ]
+    cmp before.md "$file"
+    mv "$root" "$id-previous"
+  done
+}
+
+@test "Conflicting installs or a mismatched v3 receipt fail before wiring" {
+  setup_stubs
+  seed_claude_host
+  setup_fresh_project
+  mkdir -p .eidolons/locke
+  printf '%s\n' '{"name":"locke","version":"1.15.0","eiis_version":"3.0.0"}' > .eidolons/locke/manifest.json
+  for id in locke atlas; do
+    printf '{"package":{"name":"%s","version":"1.15.0"},"eiis_version":"3.0.0"}\n' "$id" > .eidolons/locke/install.receipt.json
+    run_aci wire --non-interactive
+    [ "$status" -eq 3 ]
+    [ ! -f .mcp.json ]
+    [ ! -f .gitignore ]
+    if [ "$id" = locke ]; then mv .eidolons/atlas previous-atlas; fi
+  done
+}

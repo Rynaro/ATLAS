@@ -1,5 +1,5 @@
 ---
-name: atlas-locate
+name: locke-locate
 description: Phase L (Locate) — bounded probes and scatter subagents to answer DECISION_TARGET sub-questions. Descends a symbol → graph → lexical → windowed-read → test-dry-run ladder; emits FINDING-XXX records with evidence anchors and confidence tiers. Hot phase (≤60% of mission budget). Use after map.md is complete and sub-questions remain. Trigger phrases — "find where X happens", "trace Y", "who writes to Z", "who calls this", "what implements this".
 allowed-tools: search_symbol graph_query search_text view_file test_dry_run memex_read
 metadata:

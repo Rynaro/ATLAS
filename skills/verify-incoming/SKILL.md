@@ -1,12 +1,12 @@
 ---
-name: atlas-verify-incoming
-description: Receiver-side ECL integrity gate (blocking, symmetric). Refuses to process any upstream artefact whose sibling .envelope.json lacks a verify_pass trace event from the orchestrator. Use when reading any upstream artefact handed off to ATLAS that carries a sibling .envelope.json. Symmetric across all Eidolons — every Eidolon enforces it identically per ECL §6.2.2.
+name: locke-verify-incoming
+description: Receiver-side ECL integrity gate (blocking, symmetric). Refuses to process any upstream artefact whose sibling .envelope.json lacks a verify_pass trace event from the orchestrator. Use when reading any upstream artefact handed off to Locke that carries a sibling .envelope.json. Symmetric across all Eidolons — every Eidolon enforces it identically per ECL §6.2.2.
 metadata:
   methodology: ATLAS
   phase: cross-cutting
 ---
 
-# Verify-Incoming Skill — ATLAS (blocking, symmetric)
+# Verify-Incoming Skill — Locke (blocking, symmetric)
 
 ## When to use
 
@@ -19,7 +19,7 @@ sibling exists, skip the gate silently and process normally.
 Receiver-side integrity gate for inbound ECL hand-offs, converged on the
 **ECL v2.0** blocking gate shape (canonical reference: Kupo's
 `skills/verify-incoming/SKILL.md`). When an upstream artefact arrives with a
-sibling `.envelope.json`, ATLAS MUST NOT process the payload unless its
+sibling `.envelope.json`, Locke MUST NOT process the payload unless its
 SHA-256 integrity has been **verified and passed**. This is the **blocking**
 posture mandated by ECL v2.0 §6.2.2 ("a receiver SHALL NOT process a payload
 whose integrity tag does not match"). It is **symmetric**: every Eidolon in
@@ -35,9 +35,9 @@ the roster ships this same gate, so no hand-off edge can silently skip it.
 
 ## Where the cryptographic check runs (and why the receiver only reads)
 
-ATLAS's tool surface cannot run the SHA-256 gate itself (receiver Eidolons
+Locke's tool surface cannot run the SHA-256 gate itself (receiver Eidolons
 have restricted or no Bash). The mechanical check therefore runs **at the
-orchestrator**, once, before ATLAS is dispatched:
+orchestrator**, once, before Locke is dispatched:
 
 ```sh
 # Orchestrator pre-step (host LLM, full Bash) — already shipped in the nexus CLI:
@@ -47,7 +47,7 @@ eidolons run --verify <artefact>.envelope.json --verify-block  # gates the route
 ```
 
 The gate writes a `verify_pass` (or `verify_fail`) trace event keyed by
-`message_id`. ATLAS then enforces the result using **only `Read`** — no Bash
+`message_id`. Locke then enforces the result using **only `Read`** — no Bash
 required:
 
 1. Read `.eidolons/.trace/<thread_id>.jsonl` (the `thread_id` is
@@ -58,7 +58,7 @@ required:
 4. **`verify_fail`, or no matching event** → integrity unconfirmed → **REFUSE**
    (see Failure Mode). Do **not** process the payload.
 
-**Defense-in-depth (optional):** if ATLAS's host happens to grant Bash with
+**Defense-in-depth (optional):** if Locke's host happens to grant Bash with
 `eidolons` on PATH, it MAY independently re-run `eidolons verify-envelope
 <env> --block` and abort on a non-zero exit. The orchestrator pre-verify is the
 contract; self-verification is an additional guard, never a replacement.
@@ -72,7 +72,7 @@ available):
 
 ```
 mcp__crystalium__recall(
-  scope  = { project: <cwd-project>, agent_class_visibility: "atlas" },
+  scope  = { project: <cwd-project>, agent_class_visibility: "locke" },
   query  = <artefact GOAL + from.eidolon + artifact.kind>,
   k      = 5,
   layers = ["semantic", "episodic", "procedural"]
@@ -113,17 +113,19 @@ silently and process normally.
 
 ---
 
-## Inbound edges ATLAS accepts
+## Inbound edges Locke accepts
 
-`to.eidolon` MUST equal `atlas`. `from.eidolon` MUST be a declared upstream
+Apply [member IDs](../../SPEC.md#member-ids) to both endpoints for the following checks. Verify the original bytes.
+
+`to.eidolon` MUST equal `locke`. `from.eidolon` MUST be a declared upstream
 sender. Performative and `artifact.kind` are validated against the ECL inbound
-contract `contracts/<from>-to-atlas.yaml` (source of truth); the table below
+contract `contracts/<from>-to-locke.yaml` (source of truth); the table below
 is the convenience summary:
 
 | from | performative(s) | `artifact.kind` |
 |---|---|---|
-| `vigil` | PROPOSE, CRITIQUE, INFORM | `root-cause-report` |
-| `forge` | PROPOSE, INFORM, CRITIQUE | `reasoning-report` |
+| `nashu` | PROPOSE, CRITIQUE, INFORM | `root-cause-report` |
+| `ignis` | PROPOSE, INFORM, CRITIQUE | `reasoning-report` |
 
 A hand-off whose `from.eidolon` is not listed, or whose performative /
 `artifact.kind` is not allowed for that edge, is an `UNDECLARED_EDGE` /
@@ -136,9 +138,9 @@ A hand-off whose `from.eidolon` is not listed, or whose performative /
 On **any** integrity or contract failure:
 
 1. Append a `verify_fail` event to `.eidolons/.trace/<thread_id>.jsonl`.
-2. Print to stderr: `[atlas-verify-incoming] REFUSE: <FAILURE_CODE> from <from.eidolon>`.
+2. Print to stderr: `[locke-verify-incoming] REFUSE: <FAILURE_CODE> from <from.eidolon>`.
 3. **Do not process the payload.** Hand control back to the **orchestrator** with
-   a refusal. The orchestrator routes the failure to **VIGIL** (integrity /
+   a refusal. The orchestrator routes the failure to **Nashu** (integrity /
    tamper investigation) or to the **human** — never a silent retry, never a
    silent process-anyway.
 
@@ -159,12 +161,12 @@ envelope is unparseable, use `unknown`.
 
 **verify_pass:**
 ```json
-{"ts":"<RFC3339>","event":"verify_pass","message_id":"<uuid>","thread_id":"<uuid>","from":"<eidolon>@<version>","to":"atlas@<version>","performative":"<performative>","integrity_method":"sha256"}
+{"ts":"<RFC3339>","event":"verify_pass","message_id":"<uuid>","thread_id":"<uuid>","from":"<eidolon>@<version>","to":"locke@<version>","performative":"<performative>","integrity_method":"sha256"}
 ```
 
 **verify_fail:**
 ```json
-{"ts":"<RFC3339>","event":"verify_fail","message_id":"<uuid>","thread_id":"<uuid>","from":"<eidolon>@<version>","to":"atlas@<version>","integrity_method":"sha256","verify_failure_code":"<CODE>","decision":"refused"}
+{"ts":"<RFC3339>","event":"verify_fail","message_id":"<uuid>","thread_id":"<uuid>","from":"<eidolon>@<version>","to":"locke@<version>","integrity_method":"sha256","verify_failure_code":"<CODE>","decision":"refused"}
 ```
 
 ---

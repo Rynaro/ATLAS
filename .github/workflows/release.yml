@@ -1,4 +1,4 @@
-name: Release ATLAS
+name: Release Locke
 
 # Thin caller for the eidolons-nexus reusable release template.
 # Dispatched manually with a SemVer (without the leading v); the reusable
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   release:
-    name: Release ATLAS v${{ inputs.version }}
+    name: Release Locke v${{ inputs.version }}
     uses: Rynaro/eidolons/.github/workflows/eidolon-release-template.yml@main
     with:
       version: ${{ inputs.version }}

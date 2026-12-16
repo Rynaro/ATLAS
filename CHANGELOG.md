@@ -7,6 +7,10 @@ Version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ---
 
+## [1.15.0] — 2026-12-16 — Locke
+
+The member ID changes from `atlas` to `locke`. The ATLAS methodology and authority are unchanged. Existing handoffs remain readable.
+
 ## [1.14.0] — 2026-08-18 — Self-contained EIIS v3 package
 
 ### Changed

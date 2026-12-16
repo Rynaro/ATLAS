@@ -1,5 +1,5 @@
 ---
-name: atlas-rescout
+name: locke-rescout
 description: Incremental delta re-scout (Phase A/T mode) — a READ-ONLY, evidence-anchored re-run that reuses a prior scout-report + its Memex store + a git-diff range to re-probe ONLY the changed surface, carrying unchanged findings forward verbatim. Narrows (does NOT close) the always-on-live-index staleness gap. Use at Phase A intake when a prior scout-report.md + Memex store exist for the same surface and the question is "what changed since the last scout" or "re-verify the prior map against HEAD". Do NOT use for a first-time scout (run the full A→T→L→A→S cycle instead).
 allowed-tools: search_symbol graph_query search_text view_file memex_read
 metadata:
@@ -19,7 +19,7 @@ without re-running the full mission.
 re-labelled FRESH / UNCHANGED / RE-VERIFIED / NEWLY-STALE.
 
 **Honest scope (read this first).** This is a *faster evidence-anchored
-re-run*, **not** an always-on live index. ATLAS-as-a-separate-step is intrinsic
+re-run*, **not** an always-on live index. Locke-as-a-separate-step is intrinsic
 to its read-only-by-construction design; a true always-on index is an
 atlas-aci runtime / nexus integration concern. The delta re-scout **narrows
 the staleness penalty** by re-probing only changed surfaces — it does **not
@@ -93,7 +93,7 @@ the only LLM-synthesis-edge work in the mode.
 
 Findings whose anchors were untouched are copied **verbatim from Memex** —
 claim, anchor, confidence, and `excerpt_ref` unchanged. **Provenance is
-preserved**; this is ATLAS's differentiator (read-only + evidence-anchored +
+preserved**; this is Locke's differentiator (read-only + evidence-anchored +
 auditable lineage). Do not re-author what did not change.
 
 ---
@@ -101,7 +101,7 @@ auditable lineage). Do not re-author what did not change.
 ## Output — delta-scout-report.md
 
 Same class and section layout as `scout-report.md` (reuse the existing
-`templates/scout-report.md` and `schemas/scout-report.v1.json`). Section 3 of
+`templates/scout-report.md` and `schemas/scout-report.v2.json`). Section 3 of
 the delta report labels **every** finding with its delta status:
 
 | Label | Meaning |

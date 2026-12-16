@@ -1,5 +1,5 @@
 ---
-name: atlas-traverse
+name: locke-traverse
 description: Phase T (Traverse) — deterministic structural mapping of a codebase. Zero LLM calls during retrieval; only symbol index, AST, ripgrep, and git log. Emits map.md with entrypoints, modules, call graph, and heatmap. Use after mission.md is valid and before any meaning-based search. Trigger phrases — "map the repo", "what are the entrypoints", "build the call graph", "list all routes/workers/CLIs".
 allowed-tools: view_file list_dir search_text search_symbol graph_query
 metadata:

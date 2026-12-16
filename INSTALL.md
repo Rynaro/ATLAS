@@ -1,14 +1,14 @@
-# Installing ATLAS
+# Installing Locke
 
 ## Through the Eidolons nexus
 
 ```bash
-eidolons add atlas
+eidolons add locke
 eidolons sync
 eidolons harness check
 ```
 
-The nexus installs the canonical package below `.eidolons/atlas/`
+The nexus installs the canonical package below `.eidolons/locke/`
 and owns all Claude Code, Codex, Copilot, Cursor, and OpenCode discovery
 adapters. This repository does not ship vendor-specific copies.
 
@@ -16,7 +16,7 @@ adapters. This repository does not ship vendor-specific copies.
 
 ```bash
 bash install.sh \
-  --target ./.eidolons/atlas \
+  --target ./.eidolons/locke \
   --hosts raw \
   --non-interactive \
   --force

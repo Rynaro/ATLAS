@@ -7,10 +7,18 @@
 >
 > *ATLAS is read-only by construction. If you are writing code, you are not in ATLAS.*
 
-> **Eidolon release:** v1.13.0 (see `CHANGELOG.md`) · **Methodology spec:** v1.0
+> **Eidolon release:** v1.15.0 (see `CHANGELOG.md`) · **Methodology spec:** v1.0
 > (breaking-change axis, tracked separately — see §7 Versioning).
 
 ---
+
+## Member IDs
+
+For member fields only, compare `atlas` as `locke`, `idg` as `orran`, `forge` as `ignis` and `vigil` as `nashu`. Resolve both endpoints of a contract filename the same way before lookup. Each pair identifies one actor, with exactly the same allowed edges, authority, memory scope and independence checks. A role label grants no identity. Reject conflicting declarations. Verify the original bytes and retain the original attribution, paths and trace. For Crystalium calls, use the original `atlas` identity in scope and actor fields unless the pinned service is verified to accept `locke`. Keep the same project and visibility filters.
+
+Templates show canonical names. Use them only when the verified peer release accepts them. The first compatible packages are `locke@1.15.0`, `orran@1.12.0`, `ignis@1.12.0`, `nashu@1.10.0`, `ramza@1.2.0`, `vivi@1.5.0`, `kupo@1.5.0` and `gilgamesh@1.2.0`. For a legacy run or if any recipient is old or unknown, select the former IDs in the envelope and shared payload before hashing. Never retry a refusal under another name. Leave methodology versions and report IDs intact.
+
+Use the local v2 validation profiles where present. They accept both spellings without changing the wire format. The v1 files preserve the original definitions.
 
 ## 0. Scope and non-goals
 
@@ -20,7 +28,7 @@ and decision-ready plans. Output is a structured *scout report* consumable by
 planning agents (e.g. SPECTRA) and implementation agents (e.g. APIVR-Δ).
 
 **Out of scope.** File mutation, migrations, deployments, running arbitrary
-writes against databases or external systems. ATLAS will refuse those and hand
+writes against databases or external systems. Locke will refuse those and hand
 off. It is a Plan-Mode methodology in the Claude Code / Cursor sense.
 
 ---
@@ -39,8 +47,8 @@ requests. They survive model swaps.
 | I-5 | AgentFold at phase boundaries | Trajectory is `branch`/`return`-folded at every phase transition. Raw excerpts go to Memex; only an indexed summary remains in working memory. |
 | I-6 | Telemetry-driven compaction | Harness tracks `context_used_pct`. At ≥60% it triggers an asynchronous fold. At ≥85% it halts and forces a checkpoint. |
 | I-7 | Evidence-anchored claims | Every claim in the scout report carries `path:line_start-line_end` + confidence tier (`H`/`M`/`L`). Unanchored claims fail validation. |
-| I-8 | Stop conditions are explicit | Decision-quality target is declared in the mission brief. ATLAS halts when target is reached; it does not keep exploring. |
-| I-9 | ECL-conformant handoffs | Phase S MUST emit a v2.0 envelope sidecar (`scout-report.envelope.json`) adjacent to the scout-report. Envelope MUST satisfy the ECL v2.0 envelope schema (`schemas/ecl-envelope.v2.json`) and the per-Eidolon scout-report profile (`schemas/scout-report-profile.v1.json`). The envelope carries an `ise` block (`assertion_grade: "self-attested"` — ECL v2.0 §6.5) declaring the scout-report's provenance and the receiver's auto-route/auto-merge/auto-deploy authorization. Envelope is a terminal Phase-S artefact (same class as `scout-report.md`) — NOT a tool — preserving the I-1 read-only invariant. |
+| I-8 | Stop conditions are explicit | Decision-quality target is declared in the mission brief. Locke halts when target is reached; it does not keep exploring. |
+| I-9 | ECL-conformant handoffs | Phase S MUST emit a v2.0 envelope sidecar (`scout-report.envelope.json`) adjacent to the scout-report. Envelope MUST satisfy the ECL v2.0 envelope schema (`schemas/ecl-envelope.v2.json`) and the per-Eidolon scout-report profile (`schemas/scout-report-profile.v2.json`). The envelope carries an `ise` block (`assertion_grade: "self-attested"` — ECL v2.0 §6.5) declaring the scout-report's provenance and the receiver's auto-route/auto-merge/auto-deploy authorization. Envelope is a terminal Phase-S artefact (same class as `scout-report.md`) — NOT a tool — preserving the I-1 read-only invariant. |
 
 **Why mechanical?** Model-level instructions alone are insufficient under
 long-horizon context rot. The SWE-agent, Claude Code Plan Mode, and AgentFold
@@ -182,7 +190,7 @@ Full mechanical contract: `skills/scatter/SKILL.md`.
 **Default-or-gated.** GATED, never default. Standard-tier Locate stays serial.
 Scatter adds *parallelism only* — never a write tool, never a fresh budget,
 never an escape from a refusal gate (I-1 stands; read/explore parallelism is
-safe-by-construction because ATLAS never writes the codebase).
+safe-by-construction because Locke never writes the codebase).
 
 **Activation (both-flags rule).** Escalate to Scatter-Gather only when **both**
 hold; either alone stays standard tier:
@@ -262,7 +270,7 @@ consume.
 **Outputs.**
 
 - `scout-report.md` (see `templates/scout-report.md`) — primary structured report.
-- `scout-report.envelope.json` (see `schemas/scout-report.envelope.json`) — ECL v2.0 envelope sidecar, emitted adjacent to the scout report. Schema: `schemas/ecl-envelope.v2.json` + `schemas/scout-report-profile.v1.json`. Carries an `ise` block (`assertion_grade: "self-attested"`; ECL v2.0 §6.5).
+- `scout-report.envelope.json` (see `schemas/scout-report.envelope.json`) — ECL v2.0 envelope sidecar, emitted adjacent to the scout report. Schema: `schemas/ecl-envelope.v2.json` + `schemas/scout-report-profile.v2.json`. Carries an `ise` block (`assertion_grade: "self-attested"`; ECL v2.0 §6.5).
 
 The envelope sidecar is a **terminal Phase-S artefact** in the same class as `scout-report.md` itself. It is NOT a tool call. Emitting it does not violate the I-1 read-only invariant.
 
@@ -300,7 +308,7 @@ changed surface, carrying unchanged findings forward verbatim. Full mechanical
 contract: `skills/rescout/SKILL.md`.
 
 **Honest scope.** The delta re-scout **narrows** the staleness penalty of the
-always-on-live-index gap — it does **not close** it. ATLAS-as-a-separate-step
+always-on-live-index gap — it does **not close** it. Locke-as-a-separate-step
 is intrinsic to its read-only-by-construction design; a true always-on index is
 an atlas-aci runtime / nexus integration concern, not a methodology property
 (see §0 non-goals). Do not represent the delta mode as a live index.
@@ -314,7 +322,7 @@ ladder; (5) carry forward UNCHANGED findings **verbatim from Memex**,
 preserving provenance.
 
 **Output.** `delta-scout-report.md` — same class as `scout-report.md` (reuses
-`templates/scout-report.md` + `schemas/scout-report.v1.json`); its section-3
+`templates/scout-report.md` + `schemas/scout-report.v2.json`); its section-3
 labels each finding **FRESH / UNCHANGED / RE-VERIFIED / NEWLY-STALE** with the
 originating commit. Changed-surface files outside the prior scope are noted in
 `MAP-GAPS` (they may warrant a full scout), never silently dropped.
@@ -386,19 +394,19 @@ SWE-bench (repository-navigation subset) and `AgencyBench` when available.
 
 ## 6. Relationship to other agents
 
-- **SPECTRA** (planning/spec) consumes ATLAS scout reports as input for spec
-  generation. ATLAS is upstream.
+- **SPECTRA** (planning/spec) consumes Locke scout reports as input for spec
+  generation. Locke is upstream.
 - **APIVR-Δ** (implementation) consumes the `Recommended next actions`
-  section. ATLAS never invokes APIVR-Δ directly; handoff is explicit.
-- ATLAS is allowed to recurse once: Synthesize may spawn a follow-up ATLAS
+  section. Locke never invokes APIVR-Δ directly; handoff is explicit.
+- Locke is allowed to recurse once: Synthesize may spawn a follow-up Locke
   mission if it identifies a sub-question whose decision-quality target is
   cleanly separable. Max recursion depth: 1.
 - **ESL discover hop (opt-in).** In an ESL-enabled consumer project
   (`.spectra/` present) with a change-worthy finding, Phase S loads
   `skills/esl-hop/SKILL.md` and frames the emitted scout-report + envelope as a
-  proposal to open an ESL change at `proposed`. ATLAS never calls a tonberry
+  proposal to open an ESL change at `proposed`. Locke never calls a tonberry
   write verb itself; SPECTRA's own `esl-hop` owns `propose`/`specify` on
-  receipt over the unchanged ATLAS→SPECTRA edge.
+  receipt over the unchanged Locke→SPECTRA edge.
 
 ---
 
@@ -411,21 +419,21 @@ and a migration note.
 Downstream implementations SHOULD declare ATLAS version compatibility in
 their `PERSONA.md` frontmatter.
 
-ATLAS targets ECL v2.0 (declared in `ECL_VERSION`). ECL adoption is opt-in; live consumers MAY ignore the envelope sidecar without losing scout-report functionality.
+Locke targets ECL v2.0 (declared in `ECL_VERSION`). ECL adoption is opt-in; live consumers MAY ignore the envelope sidecar without losing scout-report functionality.
 
 ## 9. Memory protocol (CRYSTALIUM)
 
-ATLAS integrates with CRYSTALIUM to build persistent, cross-session codebase
+Locke integrates with CRYSTALIUM to build persistent, cross-session codebase
 intelligence. The pipeline is:
 
 | Hook | Phase | Call |
 |------|-------|------|
 | **Recall** | A (Assess / mission intake) | `mcp__crystalium__recall(scope, query, k=5, layers=[semantic,episodic,procedural])` — surface prior maps, conventions, known traps before any structural work. |
-| **Ingest** | S (Synthesize) | `mcp__crystalium__ingest(envelope, payload)` — persist the scout-report + ECL envelope at T1. Primary persist path; `from.eidolon=atlas` drives tier derivation. |
-| **Commit** | Mid-cycle (optional) | `mcp__crystalium__commit(layer=episodic, payload, provenance={author_agent:"atlas",...})` — direct episodic write for notable observations not worth a handoff. `author_agent` MUST be `"atlas"`. |
+| **Ingest** | S (Synthesize) | `mcp__crystalium__ingest(envelope, payload)` — persist the scout-report + ECL envelope at T1. Primary persist path; `from.eidolon=locke` drives tier derivation. |
+| **Commit** | Mid-cycle (optional) | `mcp__crystalium__commit(layer=episodic, payload, provenance={author_agent:"locke",...})` — direct episodic write for notable observations not worth a handoff. `author_agent` MUST be `"locke"`. |
 | **Session end** | S (after ingest) | `mcp__crystalium__session_end()` — Dream trigger; call once per mission completion. |
 
-**Trust tier:** T1 for all ATLAS calls (set process-wide by `CRYSTALIUM_CALLER_TIER=T1`
+**Trust tier:** T1 for all Locke calls (set process-wide by `CRYSTALIUM_CALLER_TIER=T1`
 in the shared `.mcp.json`).
 
 **Read-only invariant:** the I-1 constraint applies to the *codebase* (no write
@@ -433,7 +441,7 @@ tools against the repository). Calling `mcp__crystalium__*` memory tools is
 explicitly permitted and does not violate I-1.
 
 **Graceful skip:** if `mcp__crystalium__*` tools are unavailable (CRYSTALIUM not
-installed), all four hooks are silent no-ops. ATLAS is EIIS-standalone-conformant
+installed), all four hooks are silent no-ops. Locke is EIIS-standalone-conformant
 and works without CRYSTALIUM.
 
 For the full tool surface (8 tools), layer×tier matrix, Dream consolidation
@@ -444,7 +452,7 @@ knobs, and `skill_invoke` / `plan_checkpoint` details, see the cortex deep table
 
 ## 8. atlas-aci MCP server — container mode (v1.1.0)
 
-ATLAS v1.1.0 adds `--container` support to `eidolons atlas aci`. The
+`eidolons locke aci` retains the container support added in ATLAS v1.1.0. The
 container mode builds the `atlas-aci` image locally (docker or podman) from
 the pinned `ATLAS_ACI_REF` git ref and wires MCP host configs to use
 `<runtime> run --rm -i --read-only` per session.
@@ -452,10 +460,10 @@ the pinned `ATLAS_ACI_REF` git ref and wires MCP host configs to use
 Smoke test for the container path:
 
 ```sh
-eidolons atlas aci wire docker --host claude-code
+eidolons locke aci wire docker --host claude-code
 # Expected: BUILD atlas-aci:<version> → image digest captured → .mcp.json written.
 # Second run: no-op (digest unchanged).
-eidolons atlas aci wire docker --host claude-code
+eidolons locke aci wire docker --host claude-code
 # Expected: "already up-to-date" — no writes.
 ```
 

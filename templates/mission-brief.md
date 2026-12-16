@@ -1,7 +1,7 @@
-# MISSION BRIEF — ATLAS
+# MISSION BRIEF — Locke
 
 > Produced in Phase A (Assess). This is the contract that bounds the entire
-> ATLAS run. Every field is required unless marked OPTIONAL.
+> Locke run. Every field is required unless marked OPTIONAL.
 
 ---
 
@@ -77,7 +77,7 @@ spec/fixtures/**
 
 ## STOP_CONDITIONS
 
-Enumerate explicitly. ATLAS halts when ANY fires.
+Enumerate explicitly. Locke halts when ANY fires.
 
 - `SC-1` — All `DT-N` sub-questions have `FINDING-XXX` at confidence ≥ M or
   are recorded in `GAPS`.
@@ -129,4 +129,4 @@ the caller is another agent rather than a human.
 - [ ] Budget fields are populated with integers.
 - [ ] At least one `ESCALATION_TRIGGER` if domain is safety-sensitive.
 
-Once all boxes are checked, ATLAS enters Phase T (Traverse).
+Once all boxes are checked, Locke enters Phase T (Traverse).

@@ -66,7 +66,7 @@
 - `→ SPECTRA` — needs spec before implementation
 - `→ APIVR-Δ` — spec clear; ready for implementation loop
 - `→ human` — blocked on a judgment call
-- `→ ATLAS` — deserves a follow-up scout mission (max 1 recursion)
+- `→ Locke` — deserves a follow-up scout mission (max 1 recursion)
 
 ---
 
@@ -131,11 +131,11 @@ complete.
 
 <!-- SCOPE FIELD NOTE (for implementors):
   The envelope frontmatter uses scope.{entrypoints, modules, excluded}
-  (defined in schemas/scout-report-profile.v1.json) to describe the
+  (defined in schemas/scout-report-profile.v2.json) to describe the
   mission scope in ECL terms.
 
   The scout-report BODY uses mission_recap.scope.{include, exclude}
-  (defined in schemas/scout-report.v1.json) to record the SCOPE_INCLUDE /
+  (defined in schemas/scout-report.v2.json) to record the SCOPE_INCLUDE /
   SCOPE_EXCLUDE path globs from mission.md.
 
   These are DIFFERENT fields at DIFFERENT layers and do NOT duplicate each

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # commands/aci.sh — wire the atlas-aci MCP server into a consumer project.
 #
-# Ships from Rynaro/ATLAS and is installed by ATLAS's install.sh into
-# ./.eidolons/atlas/commands/aci.sh. Auto-surfaced by the nexus dispatcher
-# (cli/src/dispatch_eidolon.sh) as `eidolons atlas aci [OPTIONS]`.
+# Ships from Rynaro/Locke and is installed by Locke's install.sh into
+# ./.eidolons/locke/commands/aci.sh. Auto-surfaced by the nexus dispatcher
+# (cli/src/dispatch_eidolon.sh) as `eidolons locke aci [OPTIONS]`.
 #
 # Full decision-ready spec: docs/specs/atlas-aci-integration.md in the
 # Rynaro/eidolons nexus repo. Section anchors throughout this file point
@@ -108,9 +108,9 @@ RUNTIME=""
 
 usage() {
   cat <<'EOF'
-eidolons atlas aci — wire atlas-aci MCP server into this project
+eidolons locke aci — wire atlas-aci MCP server into this project
 
-Usage: eidolons atlas aci [ACTION] [runtime] [OPTIONS]
+Usage: eidolons locke aci [ACTION] [runtime] [OPTIONS]
 
 Actions (positional, mutually exclusive):
   wire      (default) Verify prereqs, run atlas-aci index, append .atlas/
@@ -171,7 +171,7 @@ _add_host() {
 }
 
 # Positional action subcommand: peek $1 before the flag loop.
-# Allows `eidolons atlas aci wire` / `... index` / `... remove`.
+# Allows `eidolons locke aci wire` / `... index` / `... remove`.
 # The legacy `install` positional is a hard usage error (renamed v1.8.0).
 _runtime_seen=false
 case "${1:-}" in
@@ -244,14 +244,30 @@ if ! command -v awk >/dev/null 2>&1; then
   awk is a POSIX baseline tool — install it via your OS package manager."
 fi
 
-# ─── §4.3 first read: refuse to run if ATLAS is not installed ─────────────
-# This runs BEFORE prereq checks so the user gets the clearest possible
-# error ("you installed the wrong thing first") instead of a prereq nag.
-if [ ! -f "./.eidolons/atlas/install.manifest.json" ]; then
-  exit_no_atlas "atlas-aci: ATLAS is not installed in this project.
-  Expected: ./.eidolons/atlas/install.manifest.json
-  Fix:      eidolons sync   (with atlas in eidolons.yaml)"
-fi
+# Resolve one installed scout before any config writes. A pinned ATLAS
+# release retains its own native ID, target and receipt.
+_scout=""
+_scout_v3=false
+for _id in locke atlas; do
+  _root="./.eidolons/$_id"
+  if [ -f "$_root/manifest.json" ] || [ -f "$_root/install.receipt.json" ]; then
+    command -v jq >/dev/null 2>&1 || exit_prereq "atlas-aci prereq missing: 'jq' not on PATH."
+    if ! jq -se --arg id "$_id" '
+      length == 2 and .[0].name == $id and (.[0].eiis_version | startswith("3.")) and
+      .[1].package.name == $id and .[1].package.version == .[0].version and
+      .[1].eiis_version == .[0].eiis_version
+    ' "$_root/manifest.json" "$_root/install.receipt.json" >/dev/null 2>&1; then
+      exit_no_atlas "atlas-aci: inconsistent scout package or receipt at $_root"
+    fi
+    _scout_v3=true
+  elif [ ! -f "$_root/install.manifest.json" ]; then
+    continue
+  fi
+  [ -z "$_scout" ] || exit_no_atlas "atlas-aci: conflicting Locke and ATLAS installations"
+  _scout="$_id"
+done
+[ -n "$_scout" ] || exit_no_atlas "atlas-aci: Locke is not installed in this project.
+  Fix: eidolons sync (with locke or its legacy name atlas in eidolons.yaml)"
 
 # ─── Helpers ──────────────────────────────────────────────────────────────
 
@@ -554,7 +570,7 @@ container_json_fragment() {
   # workspaceFolder" warning, after which the docker `-v` mount
   # dereferences the literal string and fails. Absolute paths are
   # unambiguous across hosts; the trade-off is per-machine .mcp.json
-  # bodies (re-run `eidolons atlas aci wire` after relocating).
+  # bodies (re-run `eidolons locke aci wire` after relocating).
   # -u UID:GID baked at install time so the serve container writes
   # .atlas/ files with host user ownership (atlas-aci-container-uid-perm-fix).
   # :Z appended to binds when SELinux Enforcing (private MCS relabel).
@@ -1462,7 +1478,10 @@ unwire_codex() {
 # If install.sh's list ever changes, _subagent_canonical_tools_base
 # below must follow.
 
-_SUBAGENT_FILE="./.claude/agents/atlas.md"
+_SUBAGENT_FILE="./.claude/agents/${_scout}.md"
+
+# The v3 host adapter and its restricted tools belong to the nexus. Never
+# replace them with the legacy allowlist, even through a compatibility name.
 
 _subagent_canonical_tools_base() {
   printf 'Read, Grep, Glob, Write, Bash(rg:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(shasum:*), Bash(wc:*)'
@@ -1504,6 +1523,7 @@ _subagent_set_tools_line() {
 # Adds the seven mcp__atlas-aci__* entries to the subagent allowlist.
 # Idempotent.
 subagent_extend_tools() {
+  [ "$_scout_v3" = false ] || return 0
   [ -f "$_SUBAGENT_FILE" ] || {
     info "claude-code subagent file absent — skipping tools extension ($_SUBAGENT_FILE)"
     return 0
@@ -1518,6 +1538,7 @@ subagent_extend_tools() {
 # subagent_restore_tools — called after json_remove for claude-code.
 # Restores the BASE allowlist (matches install.sh).
 subagent_restore_tools() {
+  [ "$_scout_v3" = false ] || return 0
   [ -f "$_SUBAGENT_FILE" ] || return 0
   if [ "$DRY_RUN" = "true" ]; then
     emit_action "MODIFY" "$_SUBAGENT_FILE"
@@ -1665,7 +1686,7 @@ detect_index_mode() {
     exit_prereq "atlas-aci: runtime '$RUNTIME' has no atlas-aci image.
   Digest probe: ${_digest_ref}
   Tag probe:    $(image_tag)
-  Fix:    eidolons atlas aci wire $RUNTIME                       # build + wire
+  Fix:    eidolons locke aci wire $RUNTIME                       # build + wire
        or eidolons mcp atlas-aci pull                            # pull pre-built image"
   fi
 
@@ -1719,8 +1740,8 @@ detect_index_mode() {
           docker image inspect ${ATLAS_ACI_IMAGE_REF}@<digest>
           podman image inspect ${ATLAS_ACI_IMAGE_REF}@<digest>
           docker/podman images ${ATLAS_ACI_IMAGE_REF}:<tag>  (tag fallback)
-  Fix:    eidolons atlas aci wire                           # host mode
-       or eidolons atlas aci wire <docker|podman>           # container mode
+  Fix:    eidolons locke aci wire                           # host mode
+       or eidolons locke aci wire <docker|podman>           # container mode
        or eidolons mcp atlas-aci pull                       # pull pre-built image"
 }
 
@@ -1733,7 +1754,7 @@ main_index() {
   if [ "$CONTAINER_MODE" = "true" ] && [ "$DRY_RUN" != "true" ]; then
     LOCAL_DIGEST="$(capture_registry_digest)" || \
       exit_prereq "atlas-aci: $(image_tag) image disappeared from $RUNTIME between detection and indexing.
-  Fix: eidolons atlas aci wire $RUNTIME"
+  Fix: eidolons locke aci wire $RUNTIME"
   fi
 
   if [ "$CONTAINER_MODE" = "true" ]; then

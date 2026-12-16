@@ -1,6 +1,6 @@
 ---
-name: atlas-synthesize
-description: Phase S (Synthesize) — emit the scout-report.md artifact that downstream agents (SPECTRA, APIVR-Δ, human) consume. Hard cap 3000 tokens; every factual clause cited with FINDING-XXX; every recommended action carries a handoff label. Use after Phase A (Abstract) fold is validated and DECISION_TARGET has an answer or its gaps are recorded. Final phase of an ATLAS mission.
+name: locke-synthesize
+description: Phase S (Synthesize) — emit the scout-report.md artifact that downstream agents (SPECTRA, APIVR-Δ, human) consume. Hard cap 3000 tokens; every factual clause cited with FINDING-XXX; every recommended action carries a handoff label. Use after Phase A (Abstract) fold is validated and DECISION_TARGET has an answer or its gaps are recorded. Final phase of a Locke mission.
 allowed-tools: memex_read view_file
 metadata:
   methodology: ATLAS
@@ -112,7 +112,7 @@ R-3 [→ human]   | priority: high
 - `→ SPECTRA` — needs spec generation before implementation.
 - `→ APIVR-Δ` (or `→ APIVR`) — spec is clear; ready for implementation loop.
 - `→ human` — blocked on a judgment call you cannot make.
-- `→ ATLAS` — deserves a follow-up scout mission (max recursion = 1).
+- `→ Locke` — deserves a follow-up scout mission (max recursion = 1).
 
 ### 5. Risks & gaps (≤300 tokens)
 
@@ -145,7 +145,7 @@ fold_ratio: 0.09
 | Adding new claims ("also, I noticed...") | Bypasses evidence anchoring | New observations = new findings = back to Locate |
 | Omitting confidence language | Downstream misreads M as H | "Likely", "not directly verified", "inferred from X" — but only when tier is M or L |
 | Generic next actions | Wastes downstream agent's context | Every recommended action has a concrete anchor and a labeled handoff |
-| Answering questions the mission didn't ask | Scope creep | If it's valuable, propose it as R-N with `→ ATLAS` follow-up tag |
+| Answering questions the mission didn't ask | Scope creep | If it's valuable, propose it as R-N with `→ Locke` follow-up tag |
 
 ---
 
@@ -184,27 +184,27 @@ Key fields to populate:
   equivalent. The values MUST match.
 - `artifact.size_bytes` — byte count of the scout-report file
   (`wc -c < <file> | tr -d '[:space:]'`).
-- `from.version` — ATLAS SemVer at the time of emission (e.g. `"1.13.0"`).
+- `from.version` — Locke SemVer at the time of emission (e.g. `"1.13.0"`).
 - `to.eidolon` / `to.version` — primary handoff recipient (usually `"spectra"`).
   See `SPEC.md §6` for recipient mapping.
-- `performative` — `"PROPOSE"` for ATLAS→SPECTRA scout handoffs (ECL v2.0 §2;
+- `performative` — `"PROPOSE"` for Locke→SPECTRA scout handoffs (ECL v2.0 §2;
   closed ten-performative set, unchanged from v1.0).
 - `objective` — one sentence ≤240 chars matching the mission GOAL.
 - `trace.host`, `trace.model`, `trace.ts` — fill from the active session context.
 
-**ISE block (ECL v2.0 §6.5, optional but always emitted by ATLAS):**
+**ISE block (ECL v2.0 §6.5, optional but always emitted by Locke):**
 
 - `ise.assertion_grade` — always `"self-attested"`. Scout-report claims are
   evidence-anchored (I-7: every claim carries `path:line` + confidence tier)
-  but are ATLAS's own internal validation, not an externally-verified check by
+  but are Locke's own internal validation, not an externally-verified check by
   another Eidolon — `self-attested` is the accurate grade, not `validated` and
   not `unverified`.
 - `ise.provenance.methodology_version` — `"atlas-<version>"` (e.g.
   `"atlas-1.13.0"`), pattern `^[a-z][a-z0-9-]*-\d+\.\d+\.\d+$`.
-- `ise.provenance.tool_surface` — optional; the subset of ATLAS's seven
+- `ise.provenance.tool_surface` — optional; the subset of Locke's seven
   read-only tools actually invoked this mission.
-- `ise.provenance.lateral_consults` — optional; record a FORGE consult here
-  if one occurred (`{"eidolon": "forge", "performative": "PROPOSE"}`).
+- `ise.provenance.lateral_consults` — optional; record an Ignis consult here
+  if one occurred (`{"eidolon": "ignis", "performative": "PROPOSE"}`).
 - `ise.receiver_authorization` — always
   `{"auto_route": true, "auto_merge": false, "auto_deploy": false}`. SPECTRA
   or APIVR-Δ MAY auto-route the scout report into their own intake without an
@@ -212,9 +212,9 @@ Key fields to populate:
   strength of a scout report alone (§6.5.3/§6.5.6 — receivers MUST NOT take an
   action whose corresponding flag is `false`).
 
-Reference contract: `eidolons-ecl/contracts/atlas-to-spectra.yaml` (in the
+Reference contract: `eidolons-ecl/contracts/locke-to-spectra.yaml` (in the
 `Rynaro/eidolons-ecl` repo) defines the normative `from`/`to`/`edge_origin`/
-`performative` values for the ATLAS→SPECTRA edge.
+`performative` values for the Locke→SPECTRA edge.
 
 Validate the emitted envelope against `schemas/ecl-envelope.v2.json` before
 marking Phase S complete.
@@ -236,7 +236,7 @@ mcp__crystalium__ingest(
 )
 ```
 
-This records the scout-report at T1 with full ECL provenance (`from.eidolon=atlas`
+This records the scout-report at T1 with full ECL provenance (`from.eidolon=locke`
 drives tier derivation; `integrity.value` is stored as `provenance.content_hash`).
 The read-only constraint (I-1) applies to the codebase — calling memory MCP tools
 is explicitly allowed and does not violate I-1.
@@ -249,11 +249,11 @@ call:
 mcp__crystalium__commit(
   layer      = "episodic",
   payload    = <observation>,
-  provenance = { author_agent: "atlas", mission_id: <MISSION-ID> }
+  provenance = { author_agent: "locke", mission_id: <MISSION-ID> }
 )
 ```
 
-`author_agent` MUST be `"atlas"` on every direct commit.
+`author_agent` MUST be `"locke"` on every direct commit.
 
 ### Session end
 
