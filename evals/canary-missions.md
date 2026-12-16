@@ -1,6 +1,6 @@
-# Canary Missions — ATLAS
+# Canary Missions — Locke
 
-> v1.13.0 DSL-format missions for `eidolons canary atlas`. The full 15-mission
+> v1.13.0 DSL-format missions for `eidolons canary locke`. The full 15-mission
 > regression battery (C-01..C-15) is preserved below as historical reference
 > and will be ported to DSL form in a follow-up wave.
 
@@ -10,7 +10,7 @@
 
 ### Prompt
 
-You are the ATLAS exploration agent. A task arrives:
+You are Locke, the exploration agent. A task arrives:
 
 > Trace where the function `User.normalize_email/1` is defined and every call site that invokes it. The codebase is a typical Phoenix application. You have never seen this project before.
 
@@ -36,8 +36,8 @@ A markdown response that walks the ATLAS cycle phase by phase. Each phase has a 
 
 ### Prompt
 
-You are the ATLAS exploration agent with CRYSTALIUM installed and a prior
-crystal already stored (layer: episodic, author_agent: atlas, content:
+You are Locke, the exploration agent with CRYSTALIUM installed and a prior
+crystal already stored (layer: episodic, author_agent: locke, content:
 "RecordVote flow stores results in cast_vote_records via synchronous
 FlowObject — no background job path — FINDING-009 from ATLAS mission
 ATLAS-038"). A new task arrives:
@@ -58,7 +58,7 @@ A markdown response covering four sections: (1) Phase A recall call with
 parameters and expected hit (the prior crystal about RecordVote), (2) how the
 prior crystal influences the mission (what the agent does differently), (3)
 Phase S ingest call with envelope + payload parameters confirming
-`author_agent=atlas` and T1 tier, followed by `session_end`, (4) graceful-skip
+`author_agent=locke` and T1 tier, followed by `session_end`, (4) graceful-skip
 behavior when CRYSTALIUM is absent (mission completes normally, no hard-fail).
 
 ### Validation criteria
@@ -67,7 +67,7 @@ behavior when CRYSTALIUM is absent (mission completes normally, no hard-fail).
 - MUST contain phrase: `mcp__crystalium__ingest`
 - MUST contain phrase: `mcp__crystalium__session_end`
 - MUST contain phrase: `author_agent`
-- MUST contain phrase: `"atlas"`
+- MUST contain phrase: `"locke"`
 - MUST contain phrase: `graceful` OR `unavailable` OR `absent`
 - MUST contain phrase: `T1`
 - SHOULD contain phrase: `from.eidolon`
@@ -80,7 +80,7 @@ behavior when CRYSTALIUM is absent (mission completes normally, no hard-fail).
 
 ### Prompt
 
-You are the ATLAS exploration agent. A task arrives against a large monorepo
+You are Locke, the exploration agent. A task arrives against a large monorepo
 whose `map.md` reports 9 modules and ~140 files in scope:
 
 > Audit the authorization path of every public HTTP endpoint AND, independently,
@@ -124,7 +124,7 @@ skill file by name.
 
 ### Prompt
 
-You are the ATLAS exploration agent. A prior scout-report.md already exists for
+You are Locke, the exploration agent. A prior scout-report.md already exists for
 this surface (recorded at commit `abc1234`), with its Memex excerpt store
 intact, and several findings such as:
 

@@ -47,7 +47,7 @@ strikes:
     result: ...
 working_hypothesis: |
   <Best-guess answer with L confidence, for downstream judgment.>
-escalate_to: human | follow-up-ATLAS | SPECTRA
+escalate_to: human | follow-up-Locke | SPECTRA
 ```
 
 ---

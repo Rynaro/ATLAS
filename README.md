@@ -1,4 +1,6 @@
-# ATLAS
+# Locke
+
+Locke uses the **ATLAS** methodology. Use `locke` for new installations. The compatible nexus also accepts `atlas`.
 
 **A**ssess · **T**raverse · **L**ocate · **A**bstract · **S**ynthesize
 
@@ -15,7 +17,7 @@ ATLAS is a sibling to two other open-source methodologies:
 - **SPECTRA** — spec & planning
 - **APIVR-Δ** — implementation loop
 
-ATLAS is upstream of both. Its output is a structured **scout report** that
+Locke is upstream of both. Its output is a structured **scout report** that
 SPECTRA or APIVR-Δ consume directly.
 
 ---
@@ -54,7 +56,7 @@ open-weight models. MCP is the recommended transport but not required.
   memory keeps only IDs + anchors + confidences.
 - **Evidence-anchored claims.** Every factual statement carries
   `path:line_start-line_end` + confidence tier (`H | M | L`).
-- **Explicit stop conditions.** Missions declare a `DECISION_TARGET`; ATLAS
+- **Explicit stop conditions.** Missions declare a `DECISION_TARGET`; Locke
   halts when it is answered, not when the model feels done.
 
 See `SPEC.md` for the full specification.
@@ -64,7 +66,7 @@ See `SPEC.md` for the full specification.
 ## Repository layout
 
 ```
-atlas/
+locke/
 ├── README.md                   # this file
 ├── INSTALL.md                  # cross-platform installation guide
 ├── AGENTS.md                   # open-standard rule set (Copilot/Cursor/OpenCode)
@@ -90,13 +92,13 @@ atlas/
 │   ├── bounded-aci-spec.md     # ACI primitive specification
 │   └── mcp-server-reference.md # normative MCP tool manifest + enforcement spec
 │
-├── commands/                   # eidolons-nexus subcommands shipped by ATLAS
-│   └── aci.sh                  # `eidolons atlas aci` — wire atlas-aci MCP into a project
+├── commands/                   # eidolons-nexus subcommands shipped by Locke
+│   └── aci.sh                  # `eidolons locke aci` — wire atlas-aci MCP into a project
 │
 ├── schemas/                    # JSON Schema v2020-12 validators
 │   ├── mission-brief.v1.json
-│   ├── findings.v1.json
-│   └── scout-report.v1.json
+│   ├── findings.v2.json
+│   └── scout-report.v2.json
 │
 ├── tests/                      # bats suite for commands/aci.sh
 │   ├── helpers.bash
@@ -128,32 +130,24 @@ for the end-to-end installation playbook.
 
 ## Install
 
-Full cross-platform installation guide: **[INSTALL.md](INSTALL.md)**. It
-covers Claude Code, Cursor, GitHub Copilot, and OpenCode, plus the
-optional `atlas-aci` MCP server for mechanical enforcement.
-
-Three-line quickstart (from inside the repo you want ATLAS to explore):
+In a project managed by the Eidolons nexus, run:
 
 ```bash
-# 1. Vendor ATLAS into the target repo
-git subtree add --prefix=.atlas https://github.com/Rynaro/atlas.git main --squash
-
-# 2. Wire the always-on profile (Cursor / Copilot / OpenCode)
-ln -sf .atlas/AGENTS.md AGENTS.md
-
-# 3. Claude Code only — wire skills and subagent
-mkdir -p .claude/skills .claude/agents && \
-  for p in traverse locate abstract synthesize; do \
-    ln -sf ../../.atlas/skills/$p .claude/skills/atlas-$p; done && \
-  cp .atlas/PERSONA.md .claude/agents/atlas.md
+eidolons add locke
+eidolons sync
 ```
+
+For a standalone install from [Rynaro/Locke](https://github.com/Rynaro/Locke), follow [INSTALL.md](INSTALL.md).
+The default package lives at `.eidolons/locke/`. Pinned `atlas` releases retain their original paths.
+
+The existing `eidolons atlas aci` command also works as `eidolons locke aci`. Both use the same `atlas-aci` server and `.atlas/` index.
 
 Then run any canary mission from `evals/canary-missions.md` to verify your
 install reaches the ≥80% pass target.
 
 ## Conceptual flow (for implementers)
 
-1. **Mount ATLAS as an agent** in your harness. `PERSONA.md` is ≤1000 tokens
+1. **Mount Locke as an agent** in your harness. `PERSONA.md` is ≤1000 tokens
    and belongs in the always-loaded slot.
 2. **Wire the ACI.** Either install [atlas-aci](https://github.com/Rynaro/atlas-aci)
    as an MCP server, or adapt `tools/bounded-aci-spec.md` to your host's
@@ -171,7 +165,7 @@ install reaches the ≥80% pass target.
 
 ```
        ┌──────────┐       scout-report        ┌──────────┐
-user → │  ATLAS   │ ────────────────────────▶ │ SPECTRA  │
+user → │  Locke   │ ────────────────────────▶ │ SPECTRA  │
        │ (scout)  │                           │ (plan)   │
        └──────────┘                           └──────────┘
                                                     │
@@ -183,7 +177,7 @@ user → │  ATLAS   │ ──────────────────
                                               └──────────┘
 ```
 
-ATLAS does not invoke SPECTRA or APIVR-Δ directly. Handoffs are explicit
+Locke does not invoke SPECTRA or APIVR-Δ directly. Handoffs are explicit
 and labeled in the scout report. Each methodology is independently useful.
 
 ---
@@ -192,7 +186,7 @@ and labeled in the scout report. Each methodology is independently useful.
 
 **v1.0** — initial specification. Breaking changes to phase contracts or
 artifact schemas require a minor-version bump. Current Eidolon release:
-**v1.13.0** (see [CHANGELOG.md](CHANGELOG.md)) — the release-version and
+**v1.15.0** (see [CHANGELOG.md](CHANGELOG.md)) — the release-version and
 methodology-spec-version axes are tracked separately.
 
 Implementations declare ATLAS version compatibility in their agent

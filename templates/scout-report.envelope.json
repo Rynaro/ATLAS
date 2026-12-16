@@ -5,8 +5,8 @@
   "thread_id": "<uuid-v7-same-as-mission-thread>",
   "parent_id": null,
   "from": {
-    "eidolon": "atlas",
-    "version": "<atlas-semver e.g. 1.13.0>"
+    "eidolon": "locke",
+    "version": "1.15.0"
   },
   "to": {
     "eidolon": "spectra",

@@ -1,12 +1,12 @@
 ---
-name: atlas-esl-hop
-description: "ESL lifecycle hop — the DISCOVER hop. When a scout mission's findings surface change-worthy signal (a defect, a spec/impl drift, or a genuine gap) in an ESL-enabled project (.spectra/ present), ATLAS proposes opening an ESL change at 'proposed' by framing the scout-report + its ECL envelope it already emits as the proposal artifact — it never calls mcp__tonberry__* itself and never implements (refusal boundary intact). SPECTRA's own esl-hop owns the actual right_size/propose/specify tonberry calls on receipt, over the existing atlas-to-spectra handoff edge. Absent .spectra/ or absent change-worthy findings → hand off the scout-report normally (ESL opt-in)."
+name: locke-esl-hop
+description: "ESL lifecycle hop — the DISCOVER hop. When a scout mission's findings surface change-worthy signal (a defect, a spec/impl drift, or a genuine gap) in an ESL-enabled project (.spectra/ present), Locke proposes opening an ESL change at 'proposed' by framing the scout-report + its ECL envelope it already emits as the proposal artifact — it never calls mcp__tonberry__* itself and never implements (refusal boundary intact). SPECTRA's own esl-hop owns the actual right_size/propose/specify tonberry calls on receipt, over the existing locke-to-spectra handoff edge. Absent .spectra/ or absent change-worthy findings → hand off the scout-report normally (ESL opt-in)."
 metadata:
   methodology: ATLAS
   phase: S
 ---
 
-# ATLAS — ESL Lifecycle Hop (the DISCOVER hop)
+# Locke — ESL Lifecycle Hop (the DISCOVER hop)
 
 ## When to use
 
@@ -19,12 +19,12 @@ Load at Phase S (Synthesize), after the fold is validated and before
   change-worthy" below.
 - **ESL-enabled project.** A `.spectra/` directory exists at the consumer
   project root — checked with a single read-only `list_dir` probe, never an
-  MCP call. ATLAS has no `mcp__tonberry__*` tool surface and never acquires
+  MCP call. Locke has no `mcp__tonberry__*` tool surface and never acquires
   one.
 
 If either condition is false, skip this skill silently and emit
 `scout-report.md` the normal way (`skills/synthesize/SKILL.md`). ESL is opt-in;
-ATLAS is EIIS-standalone-conformant and works without it.
+Locke is EIIS-standalone-conformant and works without it.
 
 ## What counts as change-worthy
 
@@ -58,7 +58,7 @@ intact: you never create, edit, or transition ESL state yourself.
    at `proposed`. This is the same artifact Phase S already emits — no new
    file, no new schema.
 2. **frame the envelope objective.** In `scout-report.envelope.json`, set
-   `performative: "PROPOSE"` (the existing default for ATLAS→SPECTRA) and
+   `performative: "PROPOSE"` (the existing default for Locke→SPECTRA) and
    word `objective` to name the ESL proposal intent, e.g. `"Deliver scout
    report for mission <id>, proposing an ESL change at 'proposed' for
    FINDING-003/FINDING-007."`. The `ise` block is unchanged from the standard
@@ -67,29 +67,29 @@ intact: you never create, edit, or transition ESL state yourself.
    `ise.receiver_authorization: {auto_route: true, auto_merge: false,
    auto_deploy: false}` — SPECTRA MAY auto-route the finding into its own ESL
    intake without an operator confirm, but MUST NOT auto-merge or
-   auto-deploy anything off an ATLAS-originated discovery.
+   auto-deploy anything off a Locke-originated discovery.
 3. **hand off via the existing edge.** Deliver `scout-report.md` +
    `scout-report.envelope.json` to SPECTRA exactly as `skills/synthesize/SKILL.md`
-   already prescribes (`contracts/atlas-to-spectra.yaml`,
+   already prescribes (`contracts/locke-to-spectra.yaml`,
    `artifact.kind: scout-report`, unchanged). SPECTRA's `spectra-esl-hop`
    skill (when `.spectra/` and tonberry are present on its side) takes it
    from there: right_size → propose → specify.
 
 ## Invariants
 
-- **Refusal boundary intact.** ATLAS never calls a tonberry write verb
+- **Refusal boundary intact.** Locke never calls a tonberry write verb
   (`propose`, `transition`, `archive`, `verify`) and never touches
-  `.spectra/changes/`. This hop is discovery framing on an artifact ATLAS
+  `.spectra/changes/`. This hop is discovery framing on an artifact Locke
   already emits, not a new write surface.
 - **SPECTRA owns `proposed`.** The actual `change.json` at `proposed` status
-  is created by SPECTRA's hop, never ATLAS's. ATLAS's contribution is
+  is created by SPECTRA's hop, never Locke's. Locke's contribution is
   evidence carried across the existing roster edge
-  (`contracts/atlas-to-spectra.yaml`), not a tonberry-recognized object.
+  (`contracts/locke-to-spectra.yaml`), not a tonberry-recognized object.
 - **No new artifact kind, no new contract.** The proposal rides inside the
   standard `scout-report` artifact/envelope pair — inventing a distinct ECL
-  `artifact.kind` here would require a contract change outside ATLAS's repo;
+  `artifact.kind` here would require a contract change outside Locke's repo;
   this hop deliberately does not do that.
-- **Evidence-anchored, same as every ATLAS claim.** Every `[ESL-PROPOSAL]`
+- **Evidence-anchored, same as every Locke claim.** Every `[ESL-PROPOSAL]`
   item cites a `FINDING-XXX`/`GAP-XXX` + its `path:line` anchor (I-7). No new
   claims are introduced at this hop.
 - **Graceful skip.** No `.spectra/` directory, or no change-worthy finding →
@@ -97,4 +97,4 @@ intact: you never create, edit, or transition ESL state yourself.
 
 ---
 
-*ATLAS — ESL Lifecycle Hop (the DISCOVER hop; upstream of `proposed`, never a maker)*
+*Locke — ESL Lifecycle Hop (the DISCOVER hop; upstream of `proposed`, never a maker)*
